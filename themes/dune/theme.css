@@ -39,8 +39,7 @@
   font-family: Barlow, var(--sans); font-style: normal; font-weight: 700;
   letter-spacing: .3em; text-transform: uppercase; font-variation-settings: normal;
 }
-.theme-dune .eyebrow { font-size: 15px; color: #efb355; gap: 18px; }
-.theme-dune .eyebrow .rule { width: 56px; background: #efb355; opacity: .9; }
+.theme-dune .eyebrow { font-size: 15px; color: #efb355; gap: 18px; width: min(100%, 470px); justify-content: center; }
 .theme-dune .eyebrow em { color: #fbeedb; }
 .theme-dune .eyebrow em::before { content: "/"; color: rgba(239, 179, 85, .6); margin-right: 18px; }
 .theme-dune .hook { color: rgba(250, 230, 200, .78); }
@@ -49,7 +48,7 @@
 .theme-dune .credit:hover { opacity: 1; }
 
 @media (max-width: 860px) {
-  .theme-dune .eyebrow { font-size: 12px; letter-spacing: .22em; gap: 12px; }
+  .theme-dune .eyebrow { font-size: 12px; letter-spacing: .22em; gap: 12px; width: auto; }
   .theme-dune .eyebrow em::before { margin-right: 12px; }
   .theme-dune .club { font-size: 12px; letter-spacing: .24em; }
   .theme-dune .stage { padding-bottom: 96px; }
