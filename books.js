@@ -5,7 +5,8 @@
 
   title, author, month: shown on the page.
   hook:   (optional) one line about the book, shown under the title.
-  cover:  the front cover. Save the image in the "covers" folder,
+  cover:  the front cover. Save the image in the "covers" folder, about
+          800 px wide (larger files only slow the page down),
           e.g. "covers/my-book.jpg".
   spine:  the colour of the book's spine and back.
   tone:   (optional) two colours from the cover, used for the background

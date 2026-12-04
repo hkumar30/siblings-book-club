@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Barlow:wght@600;700&display=swap");
-
 /* Dune theme: everything is scoped to .theme-dune so it never leaks */
 
 .theme-dune .scene { background: #2b0e05; }

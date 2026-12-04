@@ -32,7 +32,7 @@
       <mask id="d-moon-mask"><circle cx="1190" cy="430" r="380" fill="url(#d-moon-fade)"/></mask>
 
       <filter id="d-moon-tex" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency=".006" numOctaves="6" seed="11" result="n"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".006" numOctaves="4" seed="11" result="n"/>
         <feColorMatrix in="n" type="matrix"
           values="0 0 0 0 .04
                   0 0 0 0 .14
@@ -50,7 +50,7 @@
       <filter id="d-haze"><feGaussianBlur stdDeviation="60"/></filter>
 
       <filter id="d-brush" x="0" y="0" width="100%" height="100%">
-        <feTurbulence type="fractalNoise" baseFrequency=".0016 .06" numOctaves="3" seed="3"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".0016 .06" numOctaves="2" seed="3"/>
         <feColorMatrix type="matrix"
           values="0 0 0 0 1
                   0 0 0 0 .78

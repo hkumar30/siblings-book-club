@@ -37,6 +37,7 @@
   }
 
   const cover = $("cover");
+  cover.fetchPriority = "high";
   cover.src = book.cover;
   cover.alt = `${book.title} by ${book.author}, front cover`;
 
@@ -89,17 +90,23 @@
   }).join("");
 
   // Hovering a row shows that book's cover beside the cursor
+  // (one <img> is reused; it only changes when you move to a different book,
+  // and it moves with transform, so following the cursor never re-lays out the page)
   if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    const peek = $("peek");
-    $("shelf").addEventListener("mouseover", e => {
+    const peek = $("peek"), img = new Image(), list = $("shelf");
+    img.alt = ""; img.decoding = "async"; peek.appendChild(img);
+    let shown = -1, mx = 0, my = 0, queued = false;
+    const place = () => { queued = false; peek.style.transform = `translate3d(${mx + 150}px, ${my}px, 0)`; };
+    list.addEventListener("pointerover", e => {
       const a = e.target.closest("a[data-i]"); if (!a) return;
-      peek.innerHTML = `<img src="${esc(books[a.dataset.i].cover)}" alt="" />`;
+      const i = +a.dataset.i;
+      if (i !== shown) { shown = i; img.src = books[i].cover; }
       peek.classList.add("on");
     });
-    $("shelf").addEventListener("mouseleave", () => peek.classList.remove("on"));
-    addEventListener("mousemove", e => {
-      peek.style.left = e.clientX + 150 + "px";
-      peek.style.top = e.clientY + "px";
+    list.addEventListener("pointerleave", () => peek.classList.remove("on"));
+    list.addEventListener("pointermove", e => {
+      mx = e.clientX; my = e.clientY;
+      if (!queued) { queued = true; requestAnimationFrame(place); }
     });
   }
 
