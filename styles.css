@@ -189,7 +189,10 @@ main { position: relative; z-index: 1; }
 /* ---------- Motion ---------- */
 .scene { opacity: 0; transition: opacity 1.2s ease; }
 .ready .scene { opacity: 1; }
-.embed .scene { transition: none; }
+/* the words and the book wait for their fonts, then come in together */
+.hero > :not(.scene) { opacity: 0; transition: opacity .7s ease; }
+.ready .hero > :not(.scene) { opacity: 1; }
+.embed .scene, .embed .hero > * { transition: none; }
 .embed .library, .embed .return, .embed .credit { display: none; }
 
 /* ---------- Small screens ---------- */
@@ -218,7 +221,7 @@ main { position: relative; z-index: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .scene, .frame, .index a, .index a > *, .peek img { transition: none; }
+  .scene, .hero > *, .frame, .index a, .index a > *, .peek img { transition: none; }
   .ambient i { animation: none; }
 }
 

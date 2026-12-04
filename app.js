@@ -15,6 +15,20 @@
   if (index < 0) index = latest;
   const book = books[index];
   const calm = embed || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Hold the hero until its fonts are in (at most 0.8 s), so it appears once,
+  // already in the right type, with no font swap or jump.
+  const fontsIn = (async () => {
+    const sheet = $("fonts");
+    if (sheet && sheet.media !== "all") await new Promise(r => {
+      sheet.addEventListener("load", r, { once: true });
+      sheet.addEventListener("error", r, { once: true });
+    });
+    await Promise.all(["300 1em Fraunces", "italic 300 1em Fraunces", "400 1em 'Inter Tight'",
+      "500 1em 'Inter Tight'", "700 1em 'Inter Tight'", "600 1em Barlow", "700 1em Barlow"]
+      .map(f => document.fonts.load(f)));
+  })().catch(() => {});
+  const fontsOrTimeout = Promise.race([fontsIn, new Promise(r => setTimeout(r, 800))]);
   if (embed) root.classList.add("embed");
 
   // Text
@@ -72,6 +86,7 @@
     if (book.title.length > 26) title.classList.add("xlong");
   }
 
+  await fontsOrTimeout;
   root.classList.add("ready");
   if (embed) return;
 
