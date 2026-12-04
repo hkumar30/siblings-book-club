@@ -14,7 +14,7 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&family=Inter+Tight:wght@400;500;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
   <noscript><style>.scene { opacity: 1; }</style></noscript>
 </head>
@@ -52,15 +52,11 @@
 
     <section class="library">
       <header class="lib-head">
-        <h2>The shelf</h2>
-        <a class="to-archive" href="archive.html">Browse past months<span aria-hidden="true">→</span></a>
+        <h2>The Shelf</h2>
+        <p class="lib-meta"><span id="count"></span><a class="to-archive" href="archive.html">Browse past months<span aria-hidden="true">→</span></a></p>
       </header>
-      <div class="shelf-scroll" tabindex="0" aria-label="Books we've read">
-        <div class="shelf">
-          <div class="books" id="shelf"></div>
-          <div class="plank"></div>
-        </div>
-      </div>
+      <ol class="index" id="shelf"></ol>
+      <div class="peek" id="peek" aria-hidden="true"></div>
     </section>
   </main>
 

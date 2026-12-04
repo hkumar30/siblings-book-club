@@ -74,21 +74,34 @@
   root.classList.add("ready");
   if (embed) return;
 
-  // The shelf, oldest on the left
+  // The shelf: a numbered index, oldest first
+  $("count").textContent = books.length + (books.length === 1 ? " book" : " books");
   $("shelf").innerHTML = books.map((b, i) => {
     const now = i === latest;
     return `
-      <a class="volume" href="${now ? "./" : "?book=" + slug(b)}"${i === index ? ' aria-current="page"' : ""}>
-        <div class="vol-book" style="--spine:${esc(b.spine || "#2a2a2a")}">
-          <img src="${esc(b.cover)}" alt="" loading="lazy" />
-        </div>
-        <div class="cap">
-          <span class="m">${esc(b.month)}${now ? " · <em>this month</em>" : ""}</span>
-          <b>${esc(b.title)}</b>
-          <span class="a">${esc(b.author)}</span>
-        </div>
-      </a>`;
+      <li><a href="${now ? "./" : "?book=" + slug(b)}" data-i="${i}"${i === index ? ' aria-current="page"' : ""}>
+        <span class="n">${String(i + 1).padStart(3, "0")}</span>
+        <img class="thumb" src="${esc(b.cover)}" alt="" loading="lazy" />
+        <span class="t">${esc(b.title)}</span>
+        <span class="au">${esc(b.author)}</span>
+        <span class="mo">${esc(b.month)}${now ? "<em>Now</em>" : ""}</span>
+      </a></li>`;
   }).join("");
+
+  // Hovering a row shows that book's cover beside the cursor
+  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    const peek = $("peek");
+    $("shelf").addEventListener("mouseover", e => {
+      const a = e.target.closest("a[data-i]"); if (!a) return;
+      peek.innerHTML = `<img src="${esc(books[a.dataset.i].cover)}" alt="" />`;
+      peek.classList.add("on");
+    });
+    $("shelf").addEventListener("mouseleave", () => peek.classList.remove("on"));
+    addEventListener("mousemove", e => {
+      peek.style.left = e.clientX + 150 + "px";
+      peek.style.top = e.clientY + "px";
+    });
+  }
 
   // The book turns toward the cursor, only while the hero is on screen
   const el = $("book");
