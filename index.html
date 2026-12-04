@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Siblings' Book Club</title>
+  <meta name="description" content="The Siblings' Book Club: this month's book and every book we've read." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://hkumar30.github.io/siblings-book-club/" />
+  <meta property="og:title" content="Siblings' Book Club" />
+  <meta property="og:description" content="This month's book and every book we've read." />
+  <meta property="og:image" content="https://hkumar30.github.io/siblings-book-club/covers/dune.webp" />
+  <meta name="theme-color" content="#0d0c0b" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <noscript><style>.scene { opacity: 1; }</style></noscript>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><i></i><i></i></div>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="scene" id="scene" aria-hidden="true"></div>
+      <a class="return" id="return" href="./" hidden>← This month</a>
+
+      <div class="copy">
+        <p class="eyebrow">
+          <span class="rule"></span><span>Book of the Month</span><em id="month"></em>
+        </p>
+        <h1 class="title" id="title"></h1>
+        <p class="author"><span class="by">by </span><span id="author"></span></p>
+        <p class="hook" id="hook" hidden></p>
+        <p class="club" id="club"></p>
+      </div>
+
+      <div class="stage">
+        <div class="book" id="book">
+          <div class="face front"><img id="cover" alt="" /></div>
+          <div class="face back"></div>
+          <div class="face spine"></div>
+          <div class="face pages-r"></div>
+          <div class="face pages-t"></div>
+          <div class="face pages-b"></div>
+        </div>
+        <div class="floor"></div>
+        <a class="credit" id="credit" target="_blank" rel="noopener" hidden></a>
+      </div>
+    </section>
+
+    <section class="library">
+      <header class="lib-head">
+        <h2>The shelf</h2>
+        <a href="archive.html">Every month's page</a>
+      </header>
+      <div class="shelf-scroll" tabindex="0" aria-label="Books we've read">
+        <div class="shelf">
+          <div class="books" id="shelf"></div>
+          <div class="plank"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <noscript><p class="noscript">This page needs JavaScript to show the Book of the Month.</p></noscript>
+  <script src="books.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

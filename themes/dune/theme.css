@@ -1,0 +1,43 @@
+/* Dune theme: everything is scoped to .theme-dune so it never leaks */
+
+.theme-dune .scene { background: #2b0e05; }
+.theme-dune .dune-sky,
+.theme-dune .d-layer,
+.theme-dune .d-brush,
+.theme-dune .dune-sand,
+.theme-dune .dune-grain,
+.theme-dune .dune-veil { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* printed grain over the whole scene */
+.theme-dune .dune-grain {
+  opacity: .22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* darkens the left side so the words read clearly, and fades into the page below */
+.theme-dune .dune-veil {
+  background:
+    linear-gradient(90deg, rgba(24, 8, 3, .82) 0%, rgba(24, 8, 3, .55) 30%, rgba(24, 8, 3, 0) 58%),
+    linear-gradient(180deg, transparent 80%, var(--bg) 100%),
+    radial-gradient(ellipse at 60% 45%, transparent 55%, rgba(10, 3, 1, .45) 100%);
+}
+
+/* the cover's typography */
+.theme-dune .title { margin: 30px 0 18px; line-height: 0; }
+.theme-dune .dune-title { display: block; width: min(100%, 470px); height: auto; overflow: visible; }
+.theme-dune .dt-inline { vector-effect: non-scaling-stroke; stroke-width: 1px; }
+
+/* the author is drawn inside the lettering, as on the cover; this copy is for screen readers */
+.theme-dune .author { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.theme-dune .hook { margin-top: 30px; }
+
+.theme-dune .eyebrow { color: rgba(246, 222, 186, .7); }
+.theme-dune .eyebrow .rule { background: #f2b65e; opacity: .7; }
+.theme-dune .eyebrow em { color: #f8e7cb; }
+.theme-dune .eyebrow em::before { color: rgba(246, 222, 186, .6); }
+.theme-dune .hook { color: rgba(250, 230, 200, .78); }
+.theme-dune .club { border-top-color: rgba(242, 182, 94, .22); color: #f8e7cb; }
+
+.theme-dune .floor { background: radial-gradient(ellipse at center, rgba(20, 6, 2, .85), transparent 70%); }
+
+.theme-dune .d-layer { will-change: transform; transform: scale(1.02); }
+.theme-dune .d-brush { mix-blend-mode: soft-light; }

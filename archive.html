@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Archive · Siblings' Book Club</title>
+  <meta name="description" content="Every Book of the Month page from the Siblings' Book Club." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Archive · Siblings' Book Club" />
+  <meta name="theme-color" content="#0d0c0b" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,300&family=Inter+Tight:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="archive">
+    <a class="return" href="./">← This month</a>
+
+    <header class="arch-head">
+      <h1>Archive</h1>
+    </header>
+
+    <div class="editions" id="editions"></div>
+  </main>
+
+  <script src="books.js"></script>
+  <script>
+    (function () {
+      const club = window.BOOK_CLUB, books = club.books;
+      const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      const slug = b => b.slug || b.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+      document.getElementById("editions").innerHTML = books.map((b, i) => {
+        const now = i === books.length - 1;
+        return `
+        <a class="edition" href="${now ? "./" : `./?book=${slug(b)}`}">
+          <div class="frame">
+            <iframe src="./?book=${slug(b)}&embed" title="${esc(b.title)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
+          </div>
+          <div class="ed-cap">
+            <span class="ed-title">${esc(b.title)} <i>${esc(b.author)}</i></span>
+            <span class="ed-month">${esc(b.month)}${now ? " · <em>this month</em>" : ""}</span>
+            ${b.credit ? `<span class="ed-credit">${esc(b.credit.text)}</span>` : ""}
+          </div>
+        </a>`;
+      }).join("");
+
+      // Each preview is the real page at 1440 × 900, scaled down to its card
+      const fit = () => document.querySelectorAll(".frame").forEach(f => {
+        f.style.setProperty("--s", f.clientWidth / 1440);
+      });
+      fit(); addEventListener("resize", fit);
+    })();
+  </script>
+</body>
+</html>
