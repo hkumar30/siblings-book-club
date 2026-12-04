@@ -13,7 +13,8 @@
           glow when a book has no theme.
   credit: (optional) who made the cover art, shown under the book.
   theme:  (optional) a folder in "themes" that draws the top of the page
-          in the book's own style, e.g. "dune".
+          in the book's own style, e.g. "dune". Its title() should redraw the
+          cover's lettering exactly; the archive uses it too, without the author.
 */
 window.BOOK_CLUB = {
   clubName: "Siblings' Book Club",

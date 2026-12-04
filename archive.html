@@ -18,43 +18,70 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main class="archive">
-    <a class="return" href="./">← This month</a>
-
+  <main class="archive" id="archive">
+    <div class="arch-bg" id="bg" aria-hidden="true"><img alt="" /></div>
     <header class="arch-head">
+      <a class="return" href="./">← This month</a>
       <h1>Archive</h1>
+      <p id="count"></p>
     </header>
-
-    <div class="editions" id="editions"></div>
+    <ol class="marquee" id="list"></ol>
   </main>
 
   <script src="books.js"></script>
   <script>
     (function () {
-      const club = window.BOOK_CLUB, books = club.books;
+      const books = window.BOOK_CLUB.books, latest = books.length - 1;
       const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
       const slug = b => b.slug || b.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const short = m => m.slice(0, 3).toUpperCase() + " " + m.slice(-4);
+      const $ = id => document.getElementById(id);
 
-      document.getElementById("editions").innerHTML = books.map((b, i) => {
-        const now = i === books.length - 1;
-        return `
-        <a class="edition" href="${now ? "./" : `./?book=${slug(b)}`}">
-          <div class="frame">
-            <iframe src="./?book=${slug(b)}&embed" title="${esc(b.title)}" loading="lazy" tabindex="-1" aria-hidden="true"></iframe>
-          </div>
-          <div class="ed-cap">
-            <span class="ed-title">${esc(b.title)} <i>${esc(b.author)}</i></span>
-            <span class="ed-month">${esc(b.month)}${now ? " · <em>this month</em>" : ""}</span>
-            ${b.credit ? `<span class="ed-credit">${esc(b.credit.text)}</span>` : ""}
-          </div>
-        </a>`;
-      }).join("");
+      $("count").textContent = books.length + (books.length === 1 ? " book" : " books");
 
-      // Each preview is the real page at 1440 × 900, scaled down to its card
-      const fit = () => document.querySelectorAll(".frame").forEach(f => {
-        f.style.setProperty("--s", f.clientWidth / 1440);
+      // Newest first
+      const list = $("list");
+      list.innerHTML = books.map((b, i) => [b, i]).reverse().map(([b, i]) => `
+        <li><a href="${i === latest ? "./" : "./?book=" + slug(b)}" data-i="${i}">
+          <span class="mini"><img src="${esc(b.cover)}" alt="" loading="lazy" /></span>
+          <span class="t" data-i="${i}">${esc(b.title)}</span>
+          <span class="meta">${String(i + 1).padStart(3, "0")}<br />${esc(b.author)}<br />${i === latest ? "<em>Now</em> " : ""}${esc(short(b.month))}</span>
+        </a></li>`).join("");
+
+      // A book with a theme shows its title in the cover's own lettering
+      const themes = [...new Set(books.map(b => b.theme).filter(Boolean))];
+      themes.forEach(name => {
+        const s = document.createElement("script");
+        s.src = `themes/${name}/theme.js`;
+        s.onload = () => {
+          const theme = (window.THEMES || {})[name];
+          if (!theme || !theme.title) return;
+          list.querySelectorAll(".t").forEach(t => {
+            const b = books[t.dataset.i];
+            if (b.theme !== name) return;
+            t.innerHTML = theme.title(b, { nameOnly: true });
+            t.classList.add("lettered");
+            t.setAttribute("aria-label", b.title);
+          });
+        };
+        document.head.appendChild(s);
       });
-      fit(); addEventListener("resize", fit);
+
+      // Hovering a title tints the page with that book's cover
+      const page = $("archive"), bg = $("bg").firstElementChild;
+      const show = e => {
+        const a = e.target.closest("a[data-i]"); if (!a) return;
+        const src = books[a.dataset.i].cover;
+        if (bg.getAttribute("src") !== src) bg.src = src;
+        page.classList.add("lit");
+      };
+      const hide = () => page.classList.remove("lit");
+      if (matchMedia("(hover: hover)").matches) {
+        list.addEventListener("pointerover", show);
+        list.addEventListener("pointerleave", hide);
+      }
+      list.addEventListener("focusin", show);
+      list.addEventListener("focusout", hide);
     })();
   </script>
 </body>
