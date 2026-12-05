@@ -53,6 +53,24 @@
       </div>
     </section>
 
+    <section class="together" id="together" hidden>
+      <header class="tg-head">
+        <h2>Who's<br />where</h2>
+        <p class="tg-when"><b id="tg-goal"></b><span id="tg-left"></span></p>
+      </header>
+      <div id="tg-rows"></div>
+      <div class="tg-talk"><span>Talk at</span><div class="tg-cps" id="tg-cps"></div></div>
+      <div class="tg-foot"><button class="tg-go" id="tg-open" type="button">Update my page<span aria-hidden="true">→</span></button></div>
+      <form class="tg-form" id="tg-form" hidden>
+        <fieldset class="tg-who"><legend>Who's reading</legend><div id="tg-names"></div></fieldset>
+        <label class="tg-field"><span>I'm on page</span><input id="tg-page" type="number" inputmode="numeric" min="0" required /></label>
+        <label class="tg-field"><span>of</span><input id="tg-total" type="number" inputmode="numeric" min="1" required /><em>pages in my copy</em></label>
+        <label class="tg-check"><input id="tg-kindle" type="checkbox" /> I read on Kindle, so this is a %</label>
+        <label class="tg-field"><span>Club passcode</span><input id="tg-code" type="password" autocomplete="current-password" required /></label>
+        <div class="tg-actions"><button class="tg-go" type="submit">Save<span aria-hidden="true">→</span></button><button class="tg-cancel" type="button" id="tg-cancel">Cancel</button><p class="tg-msg" id="tg-msg" role="status"></p></div>
+      </form>
+    </section>
+
     <section class="library">
       <header class="lib-head">
         <h2>The Shelf</h2>

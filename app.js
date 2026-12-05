@@ -104,6 +104,9 @@
       </a></li>`;
   }).join("");
 
+  // Who's where: each reader's place in the current book
+  if (book.reading && index === latest) whosWhere(book, slug(book));
+
   // Hovering a row shows that book's cover beside the cursor
   // (one <img> is reused; it only changes when you move to a different book,
   // and it moves with transform, so following the cursor never re-lays out the page)
@@ -144,5 +147,102 @@
       cancelAnimationFrame(raf);
       if (e.isIntersecting) raf = requestAnimationFrame(loop);
     }).observe($("hero"));
+  }
+
+  function whosWhere(book, bookId) {
+    const plan = book.reading, readers = club.readers || [], db = club.db || {};
+    const sec = $("together"), rowsEl = $("tg-rows"), form = $("tg-form");
+    const day = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+    const goal = day(plan.goal), today = new Date(); today.setHours(0, 0, 0, 0);
+    const left = Math.round((goal - today) / 864e5);
+    const at = ch => ch / plan.chapters * 100;
+    let data = {}, seen = false;
+
+    $("tg-goal").textContent = goal.toLocaleDateString("en-GB", { day: "numeric", month: "long" });
+    $("tg-left").textContent = left > 1 ? `Finish line · ${left} days to go` : left === 1 ? "Finish line · 1 day to go"
+      : left === 0 ? "Finish line is today" : "Finish line has passed";
+    $("tg-cps").innerHTML = (plan.talkAt || []).map(c => `<span style="left:${at(c)}%">Chapter ${c}</span>`).join("");
+    sec.hidden = false;
+
+    const draw = () => {
+      rowsEl.innerHTML = readers.map(r => {
+        const d = data[r];
+        return `<div class="tg-row"><div class="tg-name">${esc(r)}</div><div>
+          <div class="tg-num${d ? "" : " none"}"><span>${d ? 0 : "—"}</span>${d ? "<small>%</small>" : ""}</div>
+          <div class="tg-line">${(plan.talkAt || []).map(c => `<s style="left:${at(c)}%"></s>`).join("")}<i></i></div></div></div>`;
+      }).join("");
+      if (seen) reveal();
+    };
+    // the lines grow and the numbers count up once the section is on screen
+    const reveal = () => readers.forEach((r, i) => {
+      const d = data[r], row = rowsEl.children[i]; if (!d || !row) return;
+      const to = Math.round(d.page / d.total * 100), num = row.querySelector(".tg-num span");
+      requestAnimationFrame(() => { row.querySelector(".tg-line i").style.width = (d.page / d.total * 100) + "%"; });
+      if (calm) { num.textContent = to; return; }
+      const t0 = performance.now();
+      const tick = t => { const k = Math.min(1, (t - t0) / 1400); num.textContent = Math.round(to * (1 - Math.pow(1 - k, 4))); if (k < 1) requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    new IntersectionObserver(([e], o) => { if (e.isIntersecting) { seen = true; reveal(); o.disconnect(); } }, { threshold: .3 }).observe(rowsEl);
+
+    const api = (path, opts = {}) => fetch(`${db.url}/rest/v1/${path}`, { ...opts,
+      headers: { apikey: db.key, Authorization: `Bearer ${db.key}`, "Content-Type": "application/json", ...(opts.headers || {}) } });
+    const load = async () => {
+      if (!db.url) return;
+      try {
+        const res = await api(`progress?book=eq.${encodeURIComponent(bookId)}&select=reader,page,total,kindle`);
+        if (!res.ok) return;
+        data = {}; (await res.json()).forEach(d => { data[d.reader] = d; });
+        draw();
+      } catch (e) {}
+    };
+    draw(); load();
+
+    // Updating your page
+    const msg = $("tg-msg"), page = $("tg-page"), total = $("tg-total"), kindle = $("tg-kindle"), code = $("tg-code");
+    let who = localStorage.getItem("bc-reader");
+    if (!readers.includes(who)) who = null;
+    const pick = r => {
+      who = r;
+      $("tg-names").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === r));
+      const d = data[r], mine = JSON.parse(localStorage.getItem("bc-ed-" + bookId + "-" + r) || "null");
+      const k = d ? d.kindle : !!(mine && mine.kindle);
+      kindle.checked = k; total.disabled = k;
+      total.value = k ? 100 : (d ? d.total : mine ? mine.total : "");
+      page.value = d ? d.page : "";
+    };
+    $("tg-names").innerHTML = readers.map(r => `<button type="button" data-r="${esc(r)}" aria-pressed="false">${esc(r)}</button>`).join("");
+    $("tg-names").addEventListener("click", e => { const b = e.target.closest("button"); if (b) pick(b.dataset.r); });
+    kindle.addEventListener("change", () => { total.disabled = kindle.checked; if (kindle.checked) total.value = 100; else total.value = ""; });
+    $("tg-open").addEventListener("click", () => {
+      form.hidden = false; $("tg-open").parentElement.hidden = true; msg.textContent = "";
+      code.value = localStorage.getItem("bc-code") || "";
+      if (who) pick(who);
+      (who ? page : $("tg-names").querySelector("button")).focus();
+    });
+    $("tg-cancel").addEventListener("click", () => { form.hidden = true; $("tg-open").parentElement.hidden = false; });
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      if (!who) { msg.textContent = "Pick your name first."; return; }
+      const p = +page.value, t = kindle.checked ? 100 : +total.value;
+      if (!(t > 0) || p < 0 || p > t) { msg.textContent = `The page should be between 0 and ${t || "your total"}.`; return; }
+      if (!db.url) { msg.textContent = "Saving isn't set up yet."; return; }
+      msg.textContent = "Saving…";
+      try {
+        const res = await api("rpc/set_progress", { method: "POST", body: JSON.stringify({
+          p_book: bookId, p_reader: who, p_page: p, p_total: t, p_kindle: kindle.checked, p_code: code.value }) });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          msg.textContent = /passcode/.test(err.message || "") ? "That passcode didn't work." : "Couldn't save. Try again in a moment.";
+          return;
+        }
+        localStorage.setItem("bc-reader", who);
+        localStorage.setItem("bc-code", code.value);
+        localStorage.setItem("bc-ed-" + bookId + "-" + who, JSON.stringify({ total: t, kindle: kindle.checked }));
+        data[who] = { reader: who, page: p, total: t, kindle: kindle.checked };
+        draw();
+        form.hidden = true; $("tg-open").parentElement.hidden = false;
+      } catch (err) { msg.textContent = "Couldn't reach the server. Check your connection."; }
+    });
   }
 })();

@@ -12,12 +12,21 @@
   tone:   (optional) two colours from the cover, used for the background
           glow when a book has no theme.
   credit: (optional) who made the cover art, shown under the book.
+  reading: (optional, for the current book) the club's reading plan:
+          start and goal ("YYYY-MM-DD"), the book's chapter count, and the
+          chapters to stop and talk at. Chapters are the same in every
+          edition, so they line everyone up.
   theme:  (optional) a folder in "themes" that draws the top of the page
           in the book's own style, e.g. "dune". Its title() should redraw the
           cover's lettering exactly; the archive uses it too, without the author.
 */
 window.BOOK_CLUB = {
   clubName: "Siblings' Book Club",
+  readers: ["Shruti", "Shreya", "Harsh"],
+
+  // Where everyone's page is saved (see supabase/setup.sql).
+  // Both values are safe to publish: changes still need the club passcode.
+  db: { url: "", key: "" },
 
   books: [
     {
@@ -28,6 +37,7 @@ window.BOOK_CLUB = {
       spine: "#9a4a1c",
       tone: ["#1c8a86", "#d26b22"],
       theme: "dune",
+      reading: { start: "2026-12-01", goal: "2027-01-15", chapters: 48, talkAt: [11, 22, 37] },
       credit: { text: "Cover art by Matt Griffin", url: "https://mattgriffin.art/dune-deluxe-editions" }
     }
   ]

@@ -57,3 +57,6 @@
 
 .theme-dune .d-layer { will-change: transform; transform: scale(1.02); }
 .theme-dune .d-brush { mix-blend-mode: soft-light; }
+
+/* Who's where, in the colour of the dunes in daylight */
+.theme-dune .together { --tg-bg: #ecd6ab; --tg-ink: #3a1a0b; --tg-soft: rgba(58,26,11,.18); }
