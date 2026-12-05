@@ -26,7 +26,7 @@ window.BOOK_CLUB = {
 
   // Where everyone's page is saved (see supabase/setup.sql).
   // Both values are safe to publish: changes still need the club passcode.
-  db: { url: "", key: "" },
+  db: { url: "https://lwqrcaqxofazddmaoclp.supabase.co", key: "sb_publishable_uCmJpPtCsFM-Xlukl7SJ4w_ooTOk1mH" },
 
   books: [
     {
